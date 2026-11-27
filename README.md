@@ -98,6 +98,35 @@ LightGBM's errors are close to independent and unbiased, so the textbook formula
 
 ---
 
+## Taking bias out of safety stock
+
+Bias was 36% of the moving average's 3-week error and 84% of last year's pattern. Safety stock is meant to cover noise, and bias is meant to be fixed in the forecast. So I split the 3-week error into its average (bias) and the spread around that average (noise), and replayed 2017 three more ways ([`bias_correction.py`](bias_correction.py)):
+
+- **Noise only:** safety stock from the noise; forecast left as is.
+- **Fixed correction:** each SKU-location's forecast scaled by its calibration demand ÷ forecast; safety stock from the noise.
+- **Rolling 13-week correction:** each forecast scaled by demand ÷ forecast over the 13 weeks that ended 3 weeks before the order (same no-look-ahead rule as the forecasts); safety stock from the noise.
+
+![Taking bias out of safety stock](charts/07_bias_correction.png)
+
+| Method | Noise only: in-stock weeks at 95% setting | Fixed correction: 2017 bias / in-stock weeks | Rolling 13-week: 2017 bias / WAPE | Units needed for 95% in-stock: as is → rolling 13-week |
+|---|---|---|---|---|
+| 4-week moving average | 94.6% | −7.0% / 80.8% | +1.6% / 12.3% | ~199,000 → ~236,000 |
+| Same week last year | 81.9% | +4.9% / 99.1% | +0.5% / 5.9% | ~145,000 → ~149,000 |
+| LightGBM | 97.2% | +2.1% / 98.0% | +0.3% / 4.6% | ~136,000 → ~142,000 |
+
+What happened:
+- **Noise-only sizing works only if the bias has gone away.** The moving average's calibration bias (+7.2%) came from lagging the late-2016 decline and was gone in 2017 (−0.3%), so noise-only sizing landed closest to target of any sizing, 94.6%. Last year's pattern kept running short in 2017 (−3.7%), so the same sizing fell to 81.9% and never reached 95% even at the 99.5% setting.
+- **A fixed correction applies last half-year's bias to this year.** It turned the moving average's −0.3% into −7.0% (80.8% in-stock weeks) and over-corrected last year's pattern to +4.9%. The stock needed for 95% did not go down (moving average 199k → 199k, last year's pattern 145k → 149k).
+- **A rolling correction removes the bias and still costs stock.** For last year's pattern it took 2017 bias from −3.7% to +0.5% and WAPE from 6.2% to 5.9%, and cut the 3-week error by 14%. Its noise rose 19%, though: the 13-week ratio moves with recent demand swings, and the same ratio applies to all 3 weeks of the order. Stock needed for 95% went from 145k to 149k. With 8 or 26 weeks the result is the same (149k–151k); the moving average and LightGBM get worse under every window.
+
+The stock a method needs tracks its noise. A steady bias is cheap once safety stock is sized for it, because the order-up-to level ends up in the same place whether the extra units come from the forecast or from safety stock. LightGBM's 3-week noise in 2017 was 20.5k units against 23.6k for last year's pattern and 72.6k for the moving average, and the stock each needs ranks the same way.
+
+**For a planner:**
+1. Take bias out of safety stock only after it is out of the forecast, and check it on recent weeks. Otherwise keep sizing from the full 3-week error; on this data that needs 1%–3% more stock than the textbook formula for the same in-stock weeks, and it protects against a bias that persists.
+2. A blanket ratio correction did not save stock here. Growth belongs in the forecast model itself: LightGBM already handles it (+1.0% bias, lowest noise) and needs the least stock under every sizing tested.
+
+---
+
 ## Limits
 
 - **The data is very clean.** It has no stockouts, promotions, missing days or new items, so at the 95% target all three methods reach fill rates above 99%. Real-world errors and stockouts will be higher. **Read the gap between methods as the result; absolute levels on real data will be higher.**
@@ -124,7 +153,13 @@ The 3-week window test runs from the committed forecasts, so it works without th
 python protection_window.py
 ```
 
-Its console output is in [`outputs/protection_window_log.txt`](outputs/protection_window_log.txt).
+Its console output is in [`outputs/protection_window_log.txt`](outputs/protection_window_log.txt). The bias test works the same way:
+
+```bash
+python bias_correction.py
+```
+
+Its console output is in [`outputs/bias_correction_log.txt`](outputs/bias_correction_log.txt).
 
 ```
 sql/
@@ -137,6 +172,7 @@ src/
   inventory.py               safety stock, order-up-to policy, week-by-week replay
   charts.py
 protection_window.py         safety stock from the measured 3-week error vs weekly error x sqrt(3)
+bias_correction.py           safety stock from noise only, with and without a bias correction on the forecast
 outputs/
   summary.csv                headline numbers
   forecast_accuracy.csv
@@ -145,4 +181,6 @@ outputs/
   forecasts_2016h2_2017.csv  every weekly forecast vs actual
   protection_window_error.csv   measured 3-week error, error correlation and bias share per method
   protection_window_replay.csv  2017 replay at every target, both safety stock sizings
+  bias_correction_error.csv     2017 bias, WAPE, 3-week error and its noise part per forecast version
+  bias_correction_replay.csv    2017 replay at every target for all five versions
 ```

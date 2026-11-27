@@ -4,6 +4,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import matplotlib.ticker as mtick  # noqa: E402
+import numpy as np  # noqa: E402
 
 from config import CHART_DIR, TARGET_SERVICE, TEST_START  # noqa: E402
 from forecast import METHODS  # noqa: E402
@@ -132,6 +133,43 @@ def protection_window(rep):
              "solid = safety stock from the measured 3-week error. Labels show the 95% target.",
              color=MUTED, fontsize=9)
     _save(fig, "06_protection_window.png")
+
+
+def bias_correction(summary, versions):
+    """Delivered in-stock weeks at the 95% setting, and units needed to really get 95%, per version."""
+    methods = list(METHODS.values())
+    gap = 1.2
+    ypos = {(m, v): -(i * (len(versions) + gap) + j) for i, m in enumerate(methods) for j, v in enumerate(versions)}
+    fig, axes = plt.subplots(1, 2, figsize=(10.5, 5.6), sharey=True)
+    panels = [("in_stock_weeks_at_95_setting", 100, "Delivered in-stock weeks at the 95% setting", "{:.1f}%"),
+              ("units_needed_for_95_in_stock", 1e-3, "Units needed to really get 95% (thousands)", "{:.0f}k")]
+    for ax, (field, scale, title, fmt) in zip(axes, panels):
+        for _, r in summary.iterrows():
+            y = ypos[(r.method, r.version)]
+            val = r[field]
+            if np.isnan(val):
+                ax.text(0.02, y, "never reaches 95%", transform=ax.get_yaxis_transform(), va="center",
+                        fontsize=8.5, color=MUTED, style="italic")
+                continue
+            ax.plot([val * scale], [y], "o", ms=8, color=COLORS[r.method], mec="white", mew=1.5, zorder=3)
+            ax.annotate(fmt.format(val * scale), (val * scale, y), xytext=(8, 0), textcoords="offset points",
+                        va="center", fontsize=8.5, color=INK)
+        ax.set_title(title, fontsize=10.5)
+        ax.grid(axis="y", visible=False)
+    axes[0].axvline(TARGET_SERVICE * 100, color=MUTED, lw=0.8, ls=":")
+    axes[0].set_xlim(78, 101.5)
+    axes[0].xaxis.set_major_formatter(mtick.PercentFormatter(decimals=0))
+    lo, hi = summary.units_needed_for_95_in_stock.min() / 1e3, summary.units_needed_for_95_in_stock.max() / 1e3
+    axes[1].set_xlim(lo - 10, hi + 18)
+    axes[0].set_yticks(list(ypos.values()))
+    axes[0].set_yticklabels([v for (_, v) in ypos])
+    for i, m in enumerate(methods):
+        axes[0].text(-0.62, -(i * (len(versions) + gap)) + 0.75, m, transform=axes[0].get_yaxis_transform(),
+                     fontweight="bold", fontsize=9.5, color=INK)
+    fig.suptitle("Taking bias out of safety stock (2017 replay)", x=0.01, ha="left", fontweight="bold", fontsize=12)
+    fig.text(0.01, -0.03, "Left: dotted line = the 95% target. Right: stock needed to reach 95% stockout-free weeks, "
+             "read off each version's service curve. Lower is better.", color=MUTED, fontsize=9)
+    _save(fig, "07_bias_correction.png")
 
 
 def make_all(weekly, fc, accuracy, sim, importance, summary):

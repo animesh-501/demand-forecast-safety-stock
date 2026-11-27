@@ -1,0 +1,41 @@
+Forecast error by version (500 SKU-locations; 3-week error and noise summed across them)
+               method                   forecast  calib_bias  test_bias  test_wape  test_3wk_error_units  test_3wk_noise_units
+4-week moving average                      as is      0.0717    -0.0032     0.1106            72873.1366            72593.8848
+4-week moving average           fixed correction      0.0000    -0.0699     0.1241            84765.2143            70026.7414
+4-week moving average rolling 13-week correction      0.0624     0.0157     0.1233            84124.6672            83797.9267
+  Same week last year                      as is     -0.0817    -0.0367     0.0622            33370.3097            23637.5669
+  Same week last year           fixed correction      0.0000     0.0491     0.0716            40916.6335            25006.8979
+  Same week last year rolling 13-week correction      0.0008     0.0054     0.0589            28642.3719            28228.3182
+             LightGBM                      as is     -0.0112     0.0096     0.0441            21660.3652            20523.2370
+             LightGBM           fixed correction      0.0000     0.0211     0.0482            25825.2860            20618.4615
+             LightGBM rolling 13-week correction      0.0012     0.0026     0.0465            23789.9083            23615.1042
+
+2017 replay: result at the 95% target setting, and units needed to actually get 95% stockout-free weeks (read off each curve; NaN = never reached)
+                                                in_stock_weeks_at_95_setting  fill_rate_at_95_setting  avg_units_at_95_setting  units_needed_for_95_in_stock
+4-week moving average weekly x sqrt(3)                                0.9041                   0.9940              183485.3750                   198965.4265
+                      3-week error                                    0.9852                   0.9995              222480.1492                   201019.3897
+                      noise only                                      0.9464                   0.9971              198907.3155                   200860.4393
+                      noise + fixed correction                        0.8075                   0.9860              164157.3885                   199039.2035
+                      noise + rolling 13-week                         0.9025                   0.9921              213724.3835                   236106.4870
+Same week last year   weekly x sqrt(3)                                0.9490                   0.9978              144760.0874                   145145.7245
+                      3-week error                                    0.9884                   0.9996              173466.6479                   148973.9628
+                      noise only                                      0.8192                   0.9896              124353.9786                           NaN
+                      noise + fixed correction                        0.9913                   0.9997              171502.1375                   148768.2451
+                      noise + rolling 13-week                         0.9407                   0.9969              146333.9605                   149451.7907
+LightGBM              weekly x sqrt(3)                                0.9746                   0.9991              143421.6958                   136110.0151
+                      3-week error                                    0.9783                   0.9992              147177.6194                   137599.2102
+                      noise only                                      0.9720                   0.9989              143067.7776                   136465.3548
+                      noise + fixed correction                        0.9797                   0.9993              149882.5167                   139634.9744
+                      noise + rolling 13-week                         0.9415                   0.9975              139542.9159                   141843.6080
+
+Rolling correction window sensitivity (safety stock from noise only)
+               method  rolling_weeks  test_bias  test_wape  in_stock_weeks_at_target  inventory_for_target
+4-week moving average              8     0.0155     0.1156                    0.9210           227458.7987
+4-week moving average             13     0.0157     0.1233                    0.9025           236106.4870
+4-week moving average             26     0.0117     0.1331                    0.8995           232238.6808
+  Same week last year              8     0.0037     0.0595                    0.9319           150897.5699
+  Same week last year             13     0.0054     0.0589                    0.9407           149451.7907
+  Same week last year             26     0.0113     0.0593                    0.9520           149051.9511
+             LightGBM              8     0.0018     0.0476                    0.9340           143546.4760
+             LightGBM             13     0.0026     0.0465                    0.9415           141843.6080
+             LightGBM             26     0.0055     0.0454                    0.9557           139739.4883
