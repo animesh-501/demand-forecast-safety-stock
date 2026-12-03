@@ -6,6 +6,23 @@
 
 `Python` `SQL (DuckDB)` `LightGBM` `pandas` `SciPy` `matplotlib`
 
+## Case map
+
+The project is written up as a company case: a consumer goods company selling 50 products in 10 stores, whose demand planning manager asks how much stock each product needs in each store, and whether a better forecast is worth it ([chapter 1](case-study/01_company_and_question.md)).
+
+| # | Chapter | Status | Result so far |
+|---|---|---|---|
+| 1 | Company and question | Done | Demand planning manager: which forecast, how much safety stock per item-store, what to watch |
+| 2 | Data audit | Partly there | No duplicates, gaps or negatives; sales stand in for demand |
+| 3 | What happened | Partly there | 2017 forecast vs actual; seasonality breakdown to come |
+| 4 | Why | Partly there | Moving average lags the seasons; last year's pattern misses growth |
+| 5 | What will happen | Done | WAPE 11.1% / 6.2% / 4.4% (moving average / last year / LightGBM) |
+| 6 | What to do | Done | LightGBM needs 32% less stock than the moving average for 95% in-stock weeks |
+| 7 | What failed | Done | √3 shortcut understates 3-week error by up to 51%; fixed bias correction backfires |
+| 8 | Rollout and monitoring | To do | |
+| 9 | Startup vs big company | To do | |
+| 10 | Dashboard and summary | To do | |
+
 ---
 
 ## Result
