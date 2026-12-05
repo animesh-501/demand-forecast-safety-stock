@@ -13,7 +13,7 @@ The project is written up as a company case: a consumer goods company selling 50
 | # | Chapter | Status | Result so far |
 |---|---|---|---|
 | 1 | Company and question | Done | Demand planning manager: which forecast, how much safety stock per item-store, what to watch |
-| 2 | Data audit | Partly there | No duplicates, gaps or negatives; sales stand in for demand |
+| 2 | Data audit | Partly there | No duplicates, gaps or negatives; sales stand in for demand. [Data plan](case-study/02_data_plan.md): prices, promotions, stockouts and costs simulated (M5 optional as a real price reference) |
 | 3 | What happened | Partly there | 2017 forecast vs actual; seasonality breakdown to come |
 | 4 | Why | Partly there | Moving average lags the seasons; last year's pattern misses growth |
 | 5 | What will happen | Done | WAPE 11.1% / 6.2% / 4.4% (moving average / last year / LightGBM) |

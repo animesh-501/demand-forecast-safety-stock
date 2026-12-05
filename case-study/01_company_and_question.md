@@ -51,12 +51,12 @@ Also in the room:
 
 ## The analyst's question list
 
-The case is worked through in this order. Status as of December 3, 2026.
+The case is worked through in this order. Status as of December 5, 2026.
 
 | # | Question | Status | Where |
 |---|---|---|---|
 | 1 | Who is asking, and what do they decide? | Done | this file |
-| 2 | What is in the data, and what is missing? (signs it is synthetic; sales treated as demand because stockouts aren't recorded; no prices or promotions) | Partly there: quality checks find no duplicates, gaps or negatives | [`sql/01_quality_checks.sql`](../sql/01_quality_checks.sql), [Limits](../README.md#limits) |
+| 2 | What is in the data, and what is missing? (signs it is synthetic; sales treated as demand because stockouts aren't recorded; no prices or promotions) | Partly there: quality checks find no duplicates, gaps or negatives; gaps listed with a source for each | [`sql/01_quality_checks.sql`](../sql/01_quality_checks.sql), [Limits](../README.md#limits), [data plan](02_data_plan.md) |
 | 3 | What happened? Trend, weekly and yearly pattern, store and item mix | Partly there: forecast vs actual for 2017 | [README](../README.md#forecast-accuracy) |
 | 4 | Why does each method miss? | Partly there: the moving average lags seasonal turns; last year's pattern misses growth | [README](../README.md#result) |
 | 5 | What will happen? | Done: three forecasts compared on 2017, never fitted on it. Next: ETS/ARIMA and whether each method beats a naive forecast | [README](../README.md#forecast-accuracy) |
